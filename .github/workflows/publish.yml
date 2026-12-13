@@ -27,12 +27,16 @@ jobs:
         with:
           version: 10
 
-      - name: Setup Node.js with npm registry
+      - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
-          registry-url: "https://registry.npmjs.org"
+
+      - name: Ensure npm CLI supports OIDC Trusted Publishing (>= 11.5.1)
+        run: |
+          npm install -g npm@latest
+          npm --version
 
       - name: Install dependencies
         run: pnpm install
@@ -56,7 +60,5 @@ jobs:
             exit 1
           fi
 
-      - name: Publish to npm with Sigstore provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Publish to npm via OIDC Trusted Publishing with Sigstore provenance
         run: npm publish --provenance --access public

@@ -4,24 +4,20 @@ This package is published from a dedicated **public** GitHub repository (`Shimbo
 
 ---
 
-## 1. One-Time Setup (npm + Public GitHub Repo)
+## 1. One-Time Setup (npm Trusted Publishing + Public GitHub Repo)
 
-1. **Create the public GitHub repository:**
-   - Go to https://github.com/new
-   - Repository name: `sjrshort-mcp`
-   - Visibility: **Public** (required by npm for Sigstore provenance attestations)
-   - Leave it empty (no README/license/gitignore — the export script provides all of them).
-2. **Enable 2FA on npm** (`Settings → Two-Factor Authentication → Authorization and publishing`) and create the free **`sjrshort`** organization at https://www.npmjs.com/org/create.
-3. **Create a Granular Access Token on npm:**
-   - Name: `github-actions-sjrshort-mcp`
-   - Check **Bypass two-factor authentication (2FA)** (for initial CI publish)
-   - Packages and scopes: **Read and write (publish and stage)** → **Only select packages and scopes** → `@sjrshort`
-   - Organizations: **No access**, Expiration: **90 days**.
-4. **Configure GitHub Secrets & Environment on `ShimboJr/sjrshort-mcp`:**
-   - `Settings → Secrets and variables → Actions → New repository secret`:
-     - Name: `NPM_TOKEN` → paste your `npm_...` token.
-   - `Settings → Environments → New environment`:
-     - Name: `npm-release` (add yourself under **Required reviewers** for manual approval).
+1. **Public GitHub repository:** `ShimboJr/sjrshort-mcp` (**Public**, required by npm for Sigstore provenance & Trusted Publishing).
+2. **GitHub Environment on `ShimboJr/sjrshort-mcp`:**
+   - `Settings → Environments → New environment` → Name: `npm-release` (with yourself under **Required reviewers**).
+3. **npm Trusted Publisher (OIDC — zero static tokens):**
+   - Open https://www.npmjs.com/package/@sjrshort/mcp/access → **Trusted Publisher** → **GitHub Actions**:
+     - Organization or user: `ShimboJr`
+     - Repository: `sjrshort-mcp`
+     - Workflow filename: `publish.yml`
+     - Environment name: `npm-release`
+     - Allowed actions: `Allow npm publish`
+   - Under **Publishing access**, select **Require two-factor authentication and disallow bypass 2fa tokens (recommended)**.
+   - No `NPM_TOKEN` or `NODE_AUTH_TOKEN` secret is needed in GitHub Actions (delete any initial bootstrap token once Trusted Publishing is active).
 
 ---
 
@@ -64,12 +60,10 @@ git push origin v0.1.0
 ```
 
 GitHub Actions (`.github/workflows/publish.yml`) will:
-1. Run `pnpm typecheck`, `pnpm build`, `pnpm test`, and `pnpm smoke`.
-2. Verify the git tag (`v0.1.0`) matches `package.json` version (`0.1.0`).
-3. Run `npm publish --provenance --access public` with `id-token: write`, attaching a verified Sigstore provenance badge linking the npm package to the exact public commit and workflow run.
-
-> **Upgrade to tokenless Trusted Publishing (OIDC) right after v0.1.0 is live:**
-> Once `@sjrshort/mcp` appears on npmjs.com, open its package **Settings → Publishing access → Trusted Publishers**, add `ShimboJr/sjrshort-mcp` with workflow `publish.yml` and environment `npm-release`. You can then delete `NPM_TOKEN` altogether before npm's Jan 2027 2FA-bypass restriction!
+1. Set up Node 24 + `npm@latest` (npm CLI ≥ 11.5.1 for OIDC Trusted Publishing), without `registry-url` or `NODE_AUTH_TOKEN`.
+2. Run `pnpm typecheck`, `pnpm build`, `pnpm test`, and `pnpm smoke`.
+3. Verify the git tag (`vX.Y.Z`) matches `package.json` version (`X.Y.Z`).
+4. Run `npm publish --provenance --access public` with `id-token: write`, authenticating purely via GitHub OIDC Trusted Publishing and attaching a verified Sigstore provenance badge.
 
 ---
 
