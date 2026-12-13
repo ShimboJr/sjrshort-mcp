@@ -1,0 +1,62 @@
+{
+  "name": "@sjrshort/mcp",
+  "version": "0.1.0",
+  "description": "Official local Model Context Protocol (MCP) server for SJr Short — search, shorten, update, and analyze links from AI assistants via stdio.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "sjrshort-mcp": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "UPGRADE.md"
+  ],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "sjrshort",
+    "url-shortener",
+    "qr-code",
+    "ai-assistant"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ShimboJr/sjrshort-mcp.git"
+  },
+  "homepage": "https://sjrshort.com/docs/mcp",
+  "bugs": {
+    "url": "https://github.com/ShimboJr/sjrshort-mcp/issues"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs && tsc --project tsconfig.build.json --emitDeclarationOnly",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "smoke": "node scripts/smoke.mjs",
+    "prepublishOnly": "pnpm build && pnpm test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "esbuild": "^0.28.2",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}
+
